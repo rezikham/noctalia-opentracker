@@ -112,17 +112,32 @@ local function fetchOne(p, force)
             end
         end
         if entry == nil then
-            local err = nil
-            if result.stderr and result.stderr ~= "" then
-                err = string.match(result.stderr, "[^\n]+")
+            local prev = snapshot[p]
+            if prev ~= nil and prev.ok ~= false and type(prev.windows) == "table" and #prev.windows > 0 then
+                -- Transient fetch failure (agy is slow/flaky): keep showing
+                -- the last good data instead of flipping the bar to ERR.
+                entry = prev
+            else
+                local err = nil
+                if result.stderr and result.stderr ~= "" then
+                    -- The antigravity CLI always prints an "experimental"
+                    -- warning to stderr; never surface that as the error.
+                    for line in string.gmatch(result.stderr, "[^\n]+") do
+                        if not string.find(line, "Antigravity usage is experimental", 1, true)
+                            and not string.find(line, "^warning:", 1, false) then
+                            err = line
+                            break
+                        end
+                    end
+                end
+                entry = {
+                    provider = p,
+                    ok = false,
+                    error = err or ("opentracker fetch failed (exit " .. tostring(result.exitCode) .. ")"),
+                    windows = {},
+                    fetchedAt = noctalia.nowMs(),
+                }
             end
-            entry = {
-                provider = p,
-                ok = false,
-                error = err or ("opentracker fetch failed (exit " .. tostring(result.exitCode) .. ")"),
-                windows = {},
-                fetchedAt = noctalia.nowMs(),
-            }
         end
         snapshot[p] = entry
         fetchedAt = noctalia.nowMs()
