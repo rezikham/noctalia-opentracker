@@ -89,7 +89,7 @@ local function pillTooltip(p, e, mode)
     for _, w in ipairs(e.windows or {}) do
         table.insert(parts, w.label .. " " .. math.floor(shownPct(w, mode) + 0.5) .. "%")
     end
-    return table.concat(parts, "  ·  ")
+    return table.concat(parts, "\n")
 end
 
 local function render()
