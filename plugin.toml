@@ -1,0 +1,56 @@
+id = "rezikham/opentracker"
+name = "OpenTracker"
+version = "1.0.0"
+plugin_api = 62
+author = "rezikham"
+license = "MIT"
+icon = "gauge"
+description = "AI usage limits via the OpenTracker CLI (opencode-go/zen, codex, claude, antigravity)"
+dependencies = ["opentracker-cli"]
+
+[[setting]]
+key = "providers"
+type = "string_list"
+label_key = "settings.providers.label"
+default = ["opencode-go", "codex", "antigravity"]
+
+[[setting]]
+key = "refresh_seconds"
+type = "int"
+label_key = "settings.refresh_seconds.label"
+default = 300
+min = 30
+max = 3600
+
+[[setting]]
+key = "windows"
+type = "string_map"
+label_key = "settings.windows.label"
+default = { "opencode-go" = "monthly", "codex" = "primary", "claude" = "fiveHour", "antigravity" = "0:weekly" }
+
+[[setting]]
+key = "usage_mode"
+type = "select"
+label_key = "settings.usage_mode.label"
+default = "used"
+options = [
+    { value = "used", label_key = "settings.usage_mode.used" },
+    { value = "remaining", label_key = "settings.usage_mode.remaining" },
+]
+
+[[service]]
+id = "poller"
+entry = "service.luau"
+
+[[widget]]
+id = "bar"
+entry = "widget.luau"
+
+[[panel]]
+id = "panel"
+entry = "panel.luau"
+width = 420
+height = 404
+placement = "attached"
+position = "auto"
+open_near_click = true

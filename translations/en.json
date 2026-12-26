@@ -1,0 +1,8 @@
+{
+  "settings.providers.label": "Providers shown",
+  "settings.refresh_seconds.label": "Refresh interval (seconds)",
+  "settings.windows.label": "Bar window per provider (e.g. opencode-go=monthly, antigravity=0:weekly)",
+  "settings.usage_mode.label": "Usage display mode",
+  "settings.usage_mode.used": "Used",
+  "settings.usage_mode.remaining": "Remaining"
+}
