@@ -89,14 +89,33 @@ local function pillTooltip(p, e, mode)
     for _, w in ipairs(e.windows or {}) do
         table.insert(parts, w.label .. " " .. math.floor(shownPct(w, mode) + 0.5) .. "%")
     end
-    -- Center every line (title included) by padding to the widest line.
+    -- Title/service line only: centered and bold (unicode bold glyphs, since
+    -- tooltips are plain strings). Usage lines stay left-aligned.
     local width = 0
     for _, line in ipairs(parts) do
         if #line > width then width = #line end
     end
-    for i, line in ipairs(parts) do
-        parts[i] = string.rep(" ", math.floor((width - #line) / 2)) .. line
+    local function boldText(t)
+        local out = {}
+        for i = 1, #t do
+            local c = string.byte(t, i)
+            local cp = nil
+            if c >= 65 and c <= 90 then cp = 0x1D400 + (c - 65)
+            elseif c >= 97 and c <= 122 then cp = 0x1D41A + (c - 97)
+            elseif c >= 48 and c <= 57 then cp = 0x1D7CE + (c - 48) end
+            if cp ~= nil then
+                table.insert(out, string.char(
+                    240 + math.floor(cp / 262144),
+                    128 + math.floor(cp / 4096) % 64,
+                    128 + math.floor(cp / 64) % 64,
+                    128 + cp % 64))
+            else
+                table.insert(out, string.char(c))
+            end
+        end
+        return table.concat(out)
     end
+    parts[1] = string.rep(" ", math.floor((width - #name) / 2)) .. boldText(name)
     return table.concat(parts, "\n")
 end
 
