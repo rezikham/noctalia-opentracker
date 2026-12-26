@@ -3,7 +3,7 @@
 -- Click toggles the detail panel. Hover shows the full window breakdown.
 
 local NAMES = {
-    ["opencode-go"] = "Go",
+    ["opencode-go"] = "OC Go",
     ["opencode-zen"] = "Zen",
     ["codex"] = "Codex",
     ["claude"] = "Claude",
