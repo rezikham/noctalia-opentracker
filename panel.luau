@@ -235,7 +235,51 @@ local function providerBlock(p, mode)
     end
     table.insert(rows, ui.row({ gap = 6, align = "center" }, headerChildren))
 
-    local windows = e.windows or {}
+    -- Row order matches the bar tooltip: per group, 5h/Session first, then
+    -- Weekly, then Monthly (e.g. Gemini 5h, Gemini Weekly, Claude/GPT 5h,
+    -- Claude/GPT Weekly).
+    local function periodRank(label, key)
+        local l = string.lower(label or "")
+        local k = key or ""
+        if string.find(l, "5h", 1, true) or string.find(l, "5%-hour")
+            or k == "rolling" or k == "primary" or k == "fiveHour" then
+            return 0
+        elseif string.find(l, "weekly", 1, true) or k == "weekly" or k == "secondary" or k == "sevenDay" then
+            return 1
+        elseif string.find(l, "monthly", 1, true) or k == "monthly" then
+            return 2
+        end
+        return 3
+    end
+    local function groupOf(label)
+        label = label or ""
+        for _, suf in ipairs({ " 5h", " 5-hour", " Weekly", " Monthly" }) do
+            if string.sub(label, -#suf) == suf then
+                return string.sub(label, 1, #label - #suf)
+            end
+        end
+        return label
+    end
+    local ordered = {}
+    local groupOrder = {}
+    local groupCount = 0
+    for i, w in ipairs(e.windows or {}) do
+        local g = groupOf(w.label)
+        if groupOrder[g] == nil then
+            groupCount = groupCount + 1
+            groupOrder[g] = groupCount
+        end
+        table.insert(ordered, { w = w, g = groupOrder[g], r = periodRank(w.label, w.key), i = i })
+    end
+    table.sort(ordered, function(a, b)
+        if a.g ~= b.g then return a.g < b.g end
+        if a.r ~= b.r then return a.r < b.r end
+        return a.i < b.i
+    end)
+    local windows = {}
+    for _, it in ipairs(ordered) do
+        table.insert(windows, it.w)
+    end
     if #windows == 0 then
         table.insert(rows, label({ text = "No usage windows", color = "on_surface_variant", fontSize = 11 }))
     end
