@@ -175,7 +175,7 @@ local function providerBlock(p, mode)
         table.insert(rows, ui.row({ gap = 6, align = "center" }, headerChildren))
         table.insert(rows, label({
             text = e.error or "Fetch failed",
-            color = "error",
+            color = severityColor(100),
             fontSize = 11,
             maxLines = 2,
         }))

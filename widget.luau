@@ -78,7 +78,7 @@ local function pillText(p, e, windowsSel, mode)
             end
         else
             text = "ERR"
-            color = "error"
+            color = severityColor(100)
         end
     end
     return text, color
