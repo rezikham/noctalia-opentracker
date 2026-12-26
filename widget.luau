@@ -111,9 +111,13 @@ local function pillTooltip(p, e, mode)
     end
     local wins = {}
     local groupOrder = {}
+    local groupCount = 0
     for i, w in ipairs(e.windows or {}) do
         local g = groupOf(w.label)
-        if groupOrder[g] == nil then groupOrder[g] = #groupOrder + 1 end
+        if groupOrder[g] == nil then
+            groupCount = groupCount + 1
+            groupOrder[g] = groupCount
+        end
         table.insert(wins, { w = w, g = groupOrder[g], r = periodRank(w.label, w.key), i = i })
     end
     table.sort(wins, function(a, b)
