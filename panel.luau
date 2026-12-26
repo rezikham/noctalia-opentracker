@@ -270,8 +270,8 @@ local function render()
     local mode = noctalia.getConfig("usage_mode") or "used"
 
     local children = {
-        ui.row({ gap = 6, align = "center", justify = "center" }, {
-            label({ text = "AI Usage", fontSize = 14, fontWeight = "bold" }),
+        ui.row({ gap = 6, align = "center" }, {
+            label({ text = "AI Usage", fontSize = 14, fontWeight = "bold", flexGrow = 1 }),
             ui.button({
                 glyph = "refresh",
                 variant = "ghost",

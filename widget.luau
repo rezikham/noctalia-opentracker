@@ -89,6 +89,14 @@ local function pillTooltip(p, e, mode)
     for _, w in ipairs(e.windows or {}) do
         table.insert(parts, w.label .. " " .. math.floor(shownPct(w, mode) + 0.5) .. "%")
     end
+    -- Center every line (title included) by padding to the widest line.
+    local width = 0
+    for _, line in ipairs(parts) do
+        if #line > width then width = #line end
+    end
+    for i, line in ipairs(parts) do
+        parts[i] = string.rep(" ", math.floor((width - #line) / 2)) .. line
+    end
     return table.concat(parts, "\n")
 end
 
