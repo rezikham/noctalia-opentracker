@@ -101,8 +101,13 @@ local function pillTooltip(p, e, mode)
         return 3
     end
     local function groupOf(label)
-        local g = string.match(label or "", "^(.*) (5h|5%-hour|Weekly|Monthly)$")
-        return g or label or ""
+        label = label or ""
+        for _, suf in ipairs({ " 5h", " 5-hour", " Weekly", " Monthly" }) do
+            if string.sub(label, -#suf) == suf then
+                return string.sub(label, 1, #label - #suf)
+            end
+        end
+        return label
     end
     local wins = {}
     local groupOrder = {}
