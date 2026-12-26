@@ -26,7 +26,7 @@ max = 3600
 key = "windows"
 type = "string_map"
 label_key = "settings.windows.label"
-default = { "opencode-go" = "monthly", "codex" = "primary", "claude" = "fiveHour", "antigravity" = "0:weekly" }
+default = { "opencode-go" = "rolling", "codex" = "primary", "claude" = "fiveHour", "antigravity" = "0:5h" }
 
 [[setting]]
 key = "usage_mode"
