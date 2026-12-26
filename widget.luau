@@ -85,23 +85,46 @@ local function pillTooltip(p, e, mode)
         end
         return name
     end
-    local parts = { name }
-    for _, w in ipairs(e.windows or {}) do
-        table.insert(parts, w.label .. " " .. math.floor(shownPct(w, mode) + 0.5) .. "%")
+    -- Order: per group, 5h/Session first, then Weekly, then Monthly
+    -- (e.g. Gemini 5h, Gemini Weekly, Claude/GPT 5h, Claude/GPT Weekly).
+    local function periodRank(label, key)
+        local l = string.lower(label or "")
+        local k = key or ""
+        if string.find(l, "5h", 1, true) or string.find(l, "5%-hour", 1, false)
+            or k == "rolling" or k == "primary" or k == "fiveHour" then
+            return 0
+        elseif string.find(l, "weekly", 1, true) or k == "weekly" or k == "secondary" or k == "sevenDay" then
+            return 1
+        elseif string.find(l, "monthly", 1, true) or k == "monthly" then
+            return 2
+        end
+        return 3
     end
-    -- Title/service line only: centered and bold (unicode bold glyphs, since
-    -- tooltips are plain strings). Usage lines stay left-aligned.
-    local width = 0
-    for _, line in ipairs(parts) do
-        if #line > width then width = #line end
+    local function groupOf(label)
+        local g = string.match(label or "", "^(.*) (5h|5%-hour|Weekly|Monthly)$")
+        return g or label or ""
     end
-    local function boldText(t)
+    local wins = {}
+    local groupOrder = {}
+    for i, w in ipairs(e.windows or {}) do
+        local g = groupOf(w.label)
+        if groupOrder[g] == nil then groupOrder[g] = #groupOrder + 1 end
+        table.insert(wins, { w = w, g = groupOrder[g], r = periodRank(w.label, w.key), i = i })
+    end
+    table.sort(wins, function(a, b)
+        if a.g ~= b.g then return a.g < b.g end
+        if a.r ~= b.r then return a.r < b.r end
+        return a.i < b.i
+    end)
+    -- Unicode bold glyphs (tooltips are plain strings): serif bold for the
+    -- title, sans bold for percentages (reads lighter than the title).
+    local function boldText(t, base)
         local out = {}
         for i = 1, #t do
             local c = string.byte(t, i)
             local cp = nil
-            if c >= 65 and c <= 90 then cp = 0x1D400 + (c - 65)
-            elseif c >= 97 and c <= 122 then cp = 0x1D41A + (c - 97)
+            if c >= 65 and c <= 90 then cp = base + (c - 65)
+            elseif c >= 97 and c <= 122 then cp = base + 26 + (c - 97)
             elseif c >= 48 and c <= 57 then cp = 0x1D7CE + (c - 48) end
             if cp ~= nil then
                 table.insert(out, string.char(
@@ -115,7 +138,22 @@ local function pillTooltip(p, e, mode)
         end
         return table.concat(out)
     end
-    parts[1] = string.rep(" ", math.floor((width - #name) / 2)) .. boldText(name)
+    -- Usage lines: label left-aligned, percentage on the right side in a
+    -- fixed column (every percentage starts at the same x).
+    local labelW = 0
+    for _, it in ipairs(wins) do
+        if #it.w.label > labelW then labelW = #it.w.label end
+    end
+    local parts = {}
+    for _, it in ipairs(wins) do
+        local pct = math.floor(shownPct(it.w, mode) + 0.5) .. "%"
+        table.insert(parts, it.w.label .. string.rep(" ", labelW - #it.w.label + 2) .. boldText(pct, 0x1D5D4))
+    end
+    -- Title/service line: centered and boldest. Tooltip width is driven by
+    -- the widest usage line: labelW + 2 spaces + up to 4 chars ("100%").
+    local totalW = labelW + 6
+    local title = string.rep(" ", math.max(0, math.floor((totalW - #name) / 2))) .. boldText(name, 0x1D400)
+    table.insert(parts, 1, title)
     return table.concat(parts, "\n")
 end
 
