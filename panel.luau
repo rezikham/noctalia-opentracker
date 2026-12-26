@@ -28,13 +28,26 @@ end
 local snapshot = {}
 local fetchedAt = 0
 
+-- Usage color: primary -> error red on a convex (exponential) curve, so
+-- 0-50% shifts little while 50-100% reddens fast (log-like urgency ramp).
 local function severityColor(used)
-    if used >= 90 then
-        return "error"
-    elseif used >= 70 then
-        return "secondary"
+    local x = used / 100
+    if x < 0 then x = 0 end
+    if x > 1 then x = 1 end
+    local t = (math.exp(2 * x) - 1) / (math.exp(2) - 1)
+    local function rgb(hex, role)
+        hex = noctalia.getColor(role) or hex
+        return tonumber(string.sub(hex, 2, 3), 16), tonumber(string.sub(hex, 4, 5), 16), tonumber(string.sub(hex, 6, 7), 16)
     end
-    return "primary"
+    local r1, g1, b1 = rgb("#ffb2b7", "primary")
+    local r2, g2, b2 = rgb("#ffb4ab", "error")
+    -- Theme error is close to primary; push the endpoint toward true red
+    -- so the ramp is actually visible.
+    r2 = math.floor(r2 + (255 - r2) * 0.65)
+    g2 = math.floor(g2 + (45 - g2) * 0.65)
+    b2 = math.floor(b2 + (35 - b2) * 0.65)
+    local function mix(a, b) return math.floor(a + (b - a) * t + 0.5) end
+    return string.format("#%02x%02x%02x", mix(r1, r2), mix(g1, g2), mix(b1, b2))
 end
 
 local function utcEpoch(iso)
